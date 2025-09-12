@@ -1,0 +1,39 @@
+# This file has been temporarily disabled due to nginx ingress controller issues
+# To re-enable, remove this comment and rename the file back to app-ingress.yaml
+
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: voteapp-ingress
+  namespace: voting-app
+  annotations:
+    nginx.ingress.kubernetes.io/rewrite-target: /
+    cert-manager.io/cluster-issuer: letsencrypt-http
+spec:
+  ingressClassName: nginx
+  tls:
+  - hosts:
+    - kudavoting.duckdns.org
+    - kudaresult.duckdns.org
+    secretName: voteapp-tls
+  rules:
+  - host: kudavoting.duckdns.org
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: vote
+            port:
+              number: 8080
+  - host: kudaresult.duckdns.org
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: result
+            port:
+              number: 8081
